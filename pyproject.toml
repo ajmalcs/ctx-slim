@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ctx-slim"
+version = "0.1.0"
+description = "Universal token and cost X-ray showing which MCP tool, skill, or file silently eats your coding-agent quota."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+
+[project.scripts]
+ctx-slim = "ctx_slim.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

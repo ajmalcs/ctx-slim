@@ -1,0 +1,2 @@
+{"model":"claude-sonnet","tool":"mcp:github.search_code","input_tokens":18400,"output_tokens":620}
+{"model":"claude-sonnet","file":"package-lock.json","input_tokens":24500,"output_tokens":140}

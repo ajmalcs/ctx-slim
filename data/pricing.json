@@ -1,0 +1,25 @@
+{
+  "updated_at": "2026-12-19",
+  "models": {
+    "default": {
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0
+    },
+    "claude-sonnet": {
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0
+    },
+    "codex-mini": {
+      "input_per_1m": 1.5,
+      "output_per_1m": 6.0
+    },
+    "gemini-pro": {
+      "input_per_1m": 1.25,
+      "output_per_1m": 5.0
+    },
+    "cursor-small": {
+      "input_per_1m": 1.0,
+      "output_per_1m": 4.0
+    }
+  }
+}
