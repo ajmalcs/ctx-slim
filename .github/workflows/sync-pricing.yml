@@ -1,8 +1,8 @@
-name: Sync Pricing
+name: Daily Pricing & Benchmark Sync
 
 on:
   schedule:
-    - cron: "0 4 * * 1"
+    - cron: "0 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,5 +16,33 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Validate pricing.json
-        run: python3 -m json.tool data/pricing.json > /dev/null
+      - name: Install package in editable mode
+        run: pip install -e .
+      - name: Quality gate — validate data/pricing.json schema
+        run: |
+          python3 -c '
+          import json
+          from pathlib import Path
+          data = json.loads(Path("data/pricing.json").read_text(encoding="utf-8"))
+          models = data.get("models", {})
+          assert isinstance(models, dict) and models, "models must be a non-empty object"
+          for name, rates in models.items():
+              assert rates["input_per_1m"] >= 0, f"bad input rate for {name}"
+              assert rates["output_per_1m"] >= 0, f"bad output rate for {name}"
+          print(f"Validated {len(models)} model pricing entries.")
+          '
+      - name: Quality gate — parser regression checks (markdown & json)
+        run: |
+          ctx-slim ./tests/sample_logs --format markdown > /dev/null
+          ctx-slim ./tests/sample_logs --format json | python3 -m json.tool > /dev/null
+      - name: Commit updated pricing/benchmarks only when real diffs exist
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/pricing.json
+          if git diff --cached --quiet; then
+            echo "No real pricing changes — skipping commit."
+          else
+            git commit -m "chore(pricing): sync daily model pricing and benchmarks"
+            git push
+          fi
